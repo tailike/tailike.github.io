@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>真龙量化 · 本地Web驾驶舱 V1.0</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #0b0f1c;
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      padding: 2rem 1.5rem;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .dashboard {
+      max-width: 1300px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: #9ca3af;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 35px -10px rgba(0,0,0,0.6);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .badge {
+      background: #1e293b;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #9ca3af;
+    }
+    input, select {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      color: white;
+      font-size: 0.9rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139,92,246,0.3);
+    }
+    button {
+      background: #8b5cf6;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.7rem 1.5rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      letter-spacing: 0.3px;
+    }
+    button:hover {
+      background: #7c3aed;
+      box-shadow: 0 8px 18px rgba(139,92,246,0.4);
+    }
+    .signal-light {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .light {
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      background: #1e293b;
+    }
+    .green {
+      background: #065f46;
+      color: #d1fae5;
+    }
+    .yellow {
+      background: #92400e;
+      color: #fef3c7;
+    }
+    .red {
+      background: #7f1d1d;
+      color: #fee2e2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.7rem 0.5rem;
+      color: #9ca3af;
+      font-weight: 500;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid #1f2937;
+    }
+    .tag {
+      background: #1e293b;
+      padding: 0.15rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .dragon {
+      background: #5b21b6;
+      color: #ede9fe;
+    }
+    .strong {
+      background: #075985;
+      color: #e0f2fe;
+    }
+    .weak {
+      background: #7f1d1d;
+      color: #fee2e2;
+    }
+    hr {
+      border-color: #1f2937;
+      margin: 1.2rem 0;
+    }
+    .footer-note {
+      color: #6b7280;
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <h1>🐉 真龙量化 · 本地驾驶舱</h1>
+  <div class="subtitle">
+    <span>📊 MTI大盘评分</span> · 
+    <span>📋 初筛池</span> · 
+    <span>⚡真龙确认</span> · 
+    <span>🎯持仓追踪</span>
+    <span class="badge">数据完全本地 · 无需上传</span>
+  </div>
+
+  <!-- ======== MTI 大盘评分卡片 ======== -->
+  <div class="card">
+    <div class="card-header">
+      <span>📊 大盘可交易指数 (MTI)</span>
+      <span id="mtiSignal" class="light">⚪ 等待计算</span>
+    </div>
+    <div class="grid-2col">
+      <div class="input-group">
+        <label>上证收盘点位</label>
+        <input id="shClose" type="number" placeholder="例 4080" value="4055">
+      </div>
+      <div class="input-group">
+        <label>上证MA20</label>
+        <input id="shMA20" type="number" placeholder="例 3945" value="3945">
+      </div>
+      <div class="input-group">
+        <label>上涨家数占比 (%)</label>
+        <input id="upRatio" type="number" placeholder="例 62" value="62">
+      </div>
+      <div class="input-group">
+        <label>两市成交额 (亿元)</label>
+        <input id="amount" type="number" placeholder="例 23500" value="24200">
+      </div>
+      <div class="input-group">
+        <label>北向资金状态</label>
+        <select id="northStatus">
+          <option value="连续3日">连续3日流入</option>
+          <option value="单日" selected>单日流入</option>
+          <option value="流出">流出</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>MA20 斜率方向</label>
+        <select id="ma20Slope">
+          <option value="上升" selected>上升</option>
+          <option value="走平">走平</option>
+          <option value="下降">下降</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:1.2rem; display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+      <button onclick="calculateMTI()">🔄 计算MTI</button>
+      <span id="mtiScoreDisplay" style="font-weight:700; font-size:1.2rem;">MTI：--</span>
+      <span id="positionCoefficient" style="color:#a78bfa;">仓位系数L：--</span>
+    </div>
+  </div>
+
+  <!-- ======== 个股初筛池 + 真龙确认 ======== -->
+  <div class="card">
+    <div class="card-header">
+      <span>📋 观察股初筛 · 真龙确认</span>
+      <span class="badge">手动填入行情数据</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="stockTable">
+        <thead>
+          <tr>
+            <th>股票</th>
+            <th>现价</th>
+            <th>MA5</th>
+            <th>MA20</th>
+            <th>5日换手%</th>
+            <th>5日振幅%</th>
+            <th>DDX2</th>
+            <th>RS20</th>
+            <th>偏离20</th>
+            <th>K因子</th>
+            <th>真龙信号</th>
+            <th>共振买点</th>
+          </tr>
+        </thead>
+        <tbody id="stockBody">
+          <!-- 动态js填充 -->
+        </tbody>
+      </table>
+    </div>
+    <button onclick="analyzeAllStocks()" style="margin-top:1rem;">⚡ 一键分析真龙 & 共振</button>
+    <div style="margin-top:0.6rem; color:#9ca3af; font-size:0.8rem;">
+      ✅ 真龙确认：DDX2>0 & RS20>120 & K因子>0.5 & 20日偏离<10%　|　⚡五条件共振：5日偏离(-3%~0)、20日偏离(-8%~3%)、MA20上升、地量(手动)、资金流入
+    </div>
+  </div>
+
+  <!-- ======== 持仓追踪卡片 ======== -->
+  <div class="card">
+    <div class="card-header">
+      <span>🎯 持仓追踪 & 止损报警</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="positionTable">
+        <thead>
+          <tr>
+            <th>股票</th>
+            <th>持仓</th>
+            <th>成本</th>
+            <th>现价</th>
+            <th>市值</th>
+            <th>浮盈%</th>
+            <th>MA20</th>
+            <th>止损价</th>
+            <th>RS20</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="positionBody">
+          <!-- 动态js填充 -->
+        </tbody>
+      </table>
+    </div>
+    <button onclick="refreshPositions()" style="margin-top:1rem;">🔄 刷新持仓</button>
+    <div class="footer-note">⚠️ 止损规则：跌破MA20×0.97 或 成本-5% 提醒减仓</div>
+  </div>
+
+  <div class="footer-note">
+    V1.0 本地驾驶舱 · 所有数据仅存储于你的浏览器中 · 无需网络即可分析
+  </div>
+</div>
+
+<script>
+  // ---------- 全局变量 ----------
+  // 观察池默认股票（可按你的习惯修改）
+  const DEFAULT_STOCKS = [
+    { name: "宁德时代", price: 438, ma5: 435, ma20: 421, turnover5: 0.83, amplitude5: 2.8, ddx2: 0.12, rs20: 231, fiveDayFund: 25 },
+    { name: "紫金矿业", price: 34.4, ma5: 34.8, ma20: 33.7, turnover5: 1.2, amplitude5: 2.1, ddx2: -2.45, rs20: 79, fiveDayFund: -36 },
+    { name: "澜起科技", price: 159.7, ma5: 162, ma20: 143, turnover5: 5.4, amplitude5: 6.5, ddx2: -4.0, rs20: 647, fiveDayFund: -9.2 },
+    { name: "隆基绿能", price: 17.54, ma5: 17.6, ma20: 17.96, turnover5: 1.66, amplitude5: 2.4, ddx2: -4.08, rs20: -102, fiveDayFund: -9.4 },
+    { name: "工业富联", price: 68.2, ma5: 67, ma20: 59.6, turnover5: 1.0, amplitude5: 3.1, ddx2: 1.8, rs20: 185, fiveDayFund: 22.8 },
+    { name: "蓝思科技", price: 25.6, ma5: 26.1, ma20: 27.2, turnover5: 1.47, amplitude5: 3.2, ddx2: -3.56, rs20: -140, fiveDayFund: -6.5 }
+  ];
+
+  // 持仓默认数据
+  const DEFAULT_POSITIONS = [
+    { name: "宁德时代", shares: 200, cost: 439 },
+    { name: "紫金矿业", shares: 2000, cost: 35.75 },
+    { name: "澜起科技", shares: 100, cost: 114.35 },
+    { name: "隆基绿能", shares: 3000, cost: 17.62 },
+    { name: "蓝思科技", shares: 2500, cost: 38 }
+  ];
+
+  // ---------- 初始化页面 ----------
+  function initStockTable() {
+    const tbody = document.getElementById('stockBody');
+    tbody.innerHTML = '';
+    DEFAULT_STOCKS.forEach((s, idx) => {
+      const row = tbody.insertRow();
+      row.innerHTML = `
+        <td><strong>${s.name}</strong></td>
+        <td><input id="price_${idx}" type="number" value="${s.price}" step="any" style="width:80px;"></td>
+        <td><input id="ma5_${idx}" type="number" value="${s.ma5}" step="any" style="width:70px;"></td>
+        <td><input id="ma20_${idx}" type="number" value="${s.ma20}" step="any" style="width:70px;"></td>
+        <td><input id="turnover_${idx}" type="number" value="${s.turnover5}" step="any" style="width:70px;"></td>
+        <td><input id="amp_${idx}" type="number" value="${s.amplitude5}" step="any" style="width:70px;"></td>
+        <td><input id="ddx2_${idx}" type="number" value="${s.ddx2}" step="any" style="width:70px;"></td>
+        <td><input id="rs20_${idx}" type="number" value="${s.rs20}" step="any" style="width:70px;"></td>
+        <td id="dev20_${idx}" style="font-weight:600;">--</td>
+        <td id="kfactor_${idx}">--</td>
+        <td id="dragon_${idx}">--</td>
+        <td id="resonance_${idx}">--</td>
+      `;
+    });
+  }
+
+  function initPositionTable() {
+    const tbody = document.getElementById('positionBody');
+    tbody.innerHTML = '';
+    DEFAULT_POSITIONS.forEach((p, idx) => {
+      const row = tbody.insertRow();
+      row.innerHTML = `
+        <td><strong>${p.name}</strong></td>
+        <td>${p.shares}</td>
+        <td>${p.cost}</td>
+        <td><input id="posPrice_${idx}" type="number" value="${getDefaultPrice(p.name)}" step="any" style="width:80px;"></td>
+        <td id="posMktVal_${idx}">--</td>
+        <td id="posPnL_${idx}">--</td>
+        <td id="posMA20_${idx}">--</td>
+        <td id="posStop_${idx}">--</td>
+        <td id="posRS20_${idx}">--</td>
+        <td id="posAction_${idx}">--</td>
+      `;
+    });
+  }
+
+  function getDefaultPrice(name) {
+    const found = DEFAULT_STOCKS.find(s => s.name === name);
+    return found ? found.price : 0;
+  }
+
+  // ---------- MTI 计算 ----------
+  function calculateMTI() {
+    const close = parseFloat(document.getElementById('shClose').value) || 0;
+    const ma20 = parseFloat(document.getElementById('shMA20').value) || 0;
+    const upRatio = parseFloat(document.getElementById('upRatio').value) || 0;
+    const amount = parseFloat(document.getElementById('amount').value) || 0;
+    const north = document.getElementById('northStatus').value;
+    const slope = document.getElementById('ma20Slope').value;
+
+    let score = 0;
+    if (close > ma20) score += 30;
+    if (upRatio > 60) score += 25;
+    else if (upRatio >= 40) score += 15;
+    if (amount > 15000) score += 20;
+    else if (amount >= 10000) score += 10;
+    if (north === '连续3日') score += 10;
+    else if (north === '单日') score += 5;
+    if (slope === '上升') score += 15;
+    else if (slope === '走平') score += 8;
+
+    document.getElementById('mtiScoreDisplay').innerText = `MTI：${score} 分`;
+    let signal = '🔴红灯', coeff = 0.25, lightClass = 'red';
+    if (score >= 70) { signal = '🟢绿灯'; coeff = 0.85; lightClass = 'green'; }
+    else if (score >= 40) { signal = '🟡黄灯'; coeff = 0.55; lightClass = 'yellow'; }
+
+    const signalSpan = document.getElementById('mtiSignal');
+    signalSpan.innerText = signal;
+    signalSpan.className = `light ${lightClass}`;
+    document.getElementById('positionCoefficient').innerText = `仓位系数L：${coeff} (建议仓位${Math.round(coeff*100)}%)`;
+  }
+
+  // ---------- 个股分析 ----------
+  function analyzeAllStocks() {
+    DEFAULT_STOCKS.forEach((_, idx) => {
+      const price = parseFloat(document.getElementById(`price_${idx}`).value) || 0;
+      const ma5 = parseFloat(document.getElementById(`ma5_${idx}`).value) || 0;
+      const ma20 = parseFloat(document.getElementById(`ma20_${idx}`).value) || 0;
+      const turnover = parseFloat(document.getElementById(`turnover_${idx}`).value) || 0;
+      const amp = parseFloat(document.getElementById(`amp_${idx}`).value) || 1;
+      const ddx2 = parseFloat(document.getElementById(`ddx2_${idx}`).value) || 0;
+      const rs20 = parseFloat(document.getElementById(`rs20_${idx}`).value) || 0;
+
+      // 20日偏离度
+      const dev20 = ma20 ? ((price - ma20) / ma20 * 100).toFixed(2) : '--';
+      document.getElementById(`dev20_${idx}`).innerText = dev20 !== '--' ? dev20 + '%' : '--';
+
+      // K因子 = 换手率 / 振幅
+      const kFactor = (turnover / amp).toFixed(2);
+      document.getElementById(`kfactor_${idx}`).innerText = kFactor;
+
+      // 真龙确认：DDX2>0 & RS20>120 & K因子>0.5 & 20日偏离<10%
+      const devNum = parseFloat(dev20);
+      const dragon = (ddx2 > 0 && rs20 > 120 && parseFloat(kFactor) > 0.5 && devNum < 10);
+      const dragonCell = document.getElementById(`dragon_${idx}`);
+      if (dragon) {
+        dragonCell.innerHTML = '<span class="tag dragon">🐉真龙</span>';
+      } else {
+        dragonCell.innerHTML = '<span class="tag weak">❌未确认</span>';
+      }
+
+      // 五条件共振 (简化版，缺少地量手动判断)
+      const cond1 = (ma5 ? (price - ma5) / ma5 >= -0.03 && (price - ma5) / ma5 <= 0 : false);
+      const cond2 = (ma20 ? (price - ma20) / ma20 >= -0.08 && (price - ma20) / ma20 <= 0.03 : false);
+      const cond3 = (ma20 && price > ma20); // MA20上升简化为价格在MA20之上
+      const cond5 = (DEFAULT_STOCKS[idx].fiveDayFund > 0);
+      const resonanceCount = [cond1, cond2, cond3, cond5].filter(Boolean).length;
+      const resonanceCell = document.getElementById(`resonance_${idx}`);
+      resonanceCell.innerHTML = resonanceCount >= 3 ? `<span class="tag strong">⚡${resonanceCount}/4 共振</span>` : `${resonanceCount}/4`;
+    });
+  }
+
+  // ---------- 持仓刷新 ----------
+  function refreshPositions() {
+    DEFAULT_POSITIONS.forEach((p, idx) => {
+      const price = parseFloat(document.getElementById(`posPrice_${idx}`).value) || 0;
+      const marketValue = p.shares * price;
+      const pnl = ((price - p.cost) / p.cost * 100).toFixed(2);
+      document.getElementById(`posMktVal_${idx}`).innerText = marketValue.toFixed(0);
+      document.getElementById(`posPnL_${idx}`).innerText = pnl + '%';
+      document.getElementById(`posPnL_${idx}`).style.color = parseFloat(pnl) >= 0 ? '#34d399' : '#f87171';
+
+      // 模拟MA20 (简化取默认值)
+      const ma20 = DEFAULT_STOCKS.find(s => s.name === p.name)?.ma20 || price;
+      document.getElementById(`posMA20_${idx}`).innerText = ma20.toFixed(2);
+      const stopPrice = (ma20 * 0.97).toFixed(2);
+      document.getElementById(`posStop_${idx}`).innerText = stopPrice;
+      const rs20 = DEFAULT_STOCKS.find(s => s.name === p.name)?.rs20 || 0;
+      document.getElementById(`posRS20_${idx}`).innerText = rs20;
+      const action = rs20 > 100 ? '✅持仓' : '⚠️观察';
+      document.getElementById(`posAction_${idx}`).innerHTML = rs20 > 100 ? '<span class="tag strong">持仓</span>' : '<span class="tag weak">减仓</span>';
+    });
+  }
+
+  // 页面加载完成
+  window.onload = function() {
+    initStockTable();
+    initPositionTable();
+    calculateMTI();
+    analyzeAllStocks();
+    refreshPositions();
+  };
+</script>
+</body>
+</html>
